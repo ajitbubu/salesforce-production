@@ -18,7 +18,12 @@ def setup_logger(name, level=logging.INFO):
     """
     logger = logging.getLogger(name)
     logger.setLevel(level)
-    
+
+    # Repeated setup for the same name must not stack handlers (doubled output)
+    if logger.handlers:
+        return logger
+
+
     # Console handler with formatting
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)
