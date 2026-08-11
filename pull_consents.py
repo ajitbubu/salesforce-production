@@ -12,6 +12,7 @@ Output is written to exports/<timestamp>-consents.json (inside this folder).
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -99,7 +100,9 @@ def main():
         out_path = Path(args.out)
     else:
         stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-        suffix = args.email.replace('@', '_at_') if args.email else 'all'
+        # Emails can contain path characters ('/', '..'); keep the filename flat
+        suffix = (re.sub(r'[^A-Za-z0-9._-]', '_', args.email.replace('@', '_at_'))
+                  if args.email else 'all')
         out_path = EXPORT_DIR / f'{stamp}-consents-{suffix}.json'
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
