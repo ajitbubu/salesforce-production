@@ -1,0 +1,12 @@
+{
+  "date": "2026-08-10",
+  "url": "cli:pull_consents.py (org MyOrg)",
+  "healthScore": 99,
+  "issues": [
+    { "id": "ISSUE-001", "title": "Export filename built from raw email (path traversal)", "severity": "medium", "category": "functional", "status": "fixed" },
+    { "id": "ISSUE-002", "title": "Duplicate log lines from stacked handlers", "severity": "medium", "category": "functional", "status": "fixed" },
+    { "id": "ISSUE-003", "title": "Raw traceback on bad --org alias", "severity": "low", "category": "ux", "status": "deferred" },
+    { "id": "ISSUE-004", "title": "--out help text names wrong default path", "severity": "low", "category": "content", "status": "deferred" }
+  ],
+  "categoryScores": { "functional": 100, "ux": 97, "content": 97, "console": 100, "links": 100, "visual": 100, "performance": 100, "accessibility": 100 }
+}
