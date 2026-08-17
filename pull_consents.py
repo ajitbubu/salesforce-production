@@ -12,10 +12,13 @@ Output is written to exports/<timestamp>-consents.json (inside this folder).
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Self-contained: import from the utils/ package next to this script
 PRODUCTION_DIR = Path(__file__).resolve().parent
@@ -89,11 +92,29 @@ def main():
                         help='Email address to filter by (omit to pull all consents)')
     parser.add_argument('--org', default='MyOrg',
                         help='sf CLI org alias (default: MyOrg)')
+    parser.add_argument('--auth', choices=['cli', 'env'], default='cli',
+                        help="Auth mode: 'cli' reuses the sf CLI OAuth session; "
+                             "'env' logs in directly via the API using "
+                             "SALESFORCE_* credentials from .env (no CLI needed)")
     parser.add_argument('--out', default=None,
                         help='Output file path (default: data/exports/<timestamp>-consents.json)')
     args = parser.parse_args()
 
-    client = SalesforceClient.from_cli(org_alias=args.org)
+    if args.auth == 'env':
+        load_dotenv(PRODUCTION_DIR / '.env')
+        missing = [v for v in ('SALESFORCE_USERNAME', 'SALESFORCE_PASSWORD',
+                               'SALESFORCE_SECURITY_TOKEN', 'SALESFORCE_INSTANCE_URL')
+                   if not os.getenv(v)]
+        if missing:
+            parser.error(f"--auth env requires {', '.join(missing)} in .env or the environment")
+        client = SalesforceClient(
+            username=os.getenv('SALESFORCE_USERNAME'),
+            password=os.getenv('SALESFORCE_PASSWORD'),
+            security_token=os.getenv('SALESFORCE_SECURITY_TOKEN'),
+            instance_url=os.getenv('SALESFORCE_INSTANCE_URL'),
+        )
+    else:
+        client = SalesforceClient.from_cli(org_alias=args.org)
     records = [clean_record(r) for r in pull_consents(client, args.email)]
 
     if args.out:
